@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Textová návaznost – procvičování k přijímačkám</title>
+<style>
+  :root {
+    --papir: #f2f5f8;
+    --list: #ffffff;
+    --inkoust: #1b2a41;
+    --tlumena: #5b6b80;
+    --cara: #d3dce6;
+    --zvyraznovac: #ffe27a;
+    --spravne: #1f7a4d;
+    --spravne-bg: #e3f3ea;
+    --spatne: #b3261e;
+    --spatne-bg: #fbe7e5;
+    --akcent: #2b4c7e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --papir: #131b27;
+      --list: #1b2636;
+      --inkoust: #e8eef6;
+      --tlumena: #9bacc0;
+      --cara: #33445b;
+      --zvyraznovac: #6b5a14;
+      --spravne: #6fd09b;
+      --spravne-bg: #17372a;
+      --spatne: #ff8f86;
+      --spatne-bg: #411d1b;
+      --akcent: #8fb4ee;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--papir);
+    color: var(--inkoust);
+    font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .obal { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font: 700 1.9rem/1.2 Georgia, "Times New Roman", serif; margin: 0 0 6px; }
+  .podtitul { color: var(--tlumena); margin: 0 0 22px; }
+
+  .roky { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .rok {
+    border: 1.5px solid var(--cara); background: var(--list); color: var(--inkoust);
+    padding: 7px 14px; border-radius: 8px; font: inherit; cursor: pointer;
+  }
+  .rok small { color: var(--tlumena); margin-left: 4px; }
+  .rok[aria-pressed="true"] { background: var(--inkoust); color: var(--papir); border-color: var(--inkoust); }
+  .rok[aria-pressed="true"] small { color: var(--papir); opacity: .75; }
+  .rok.prazdny { opacity: .55; }
+
+  .tecky { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tecka {
+    width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--cara);
+    background: var(--list); color: var(--inkoust); font: 600 .85rem inherit; cursor: pointer;
+  }
+  .tecka.aktivni { outline: 2.5px solid var(--akcent); outline-offset: 2px; }
+  .tecka.ok { background: var(--spravne-bg); border-color: var(--spravne); color: var(--spravne); }
+  .tecka.spatne { background: var(--spatne-bg); border-color: var(--spatne); color: var(--spatne); }
+
+  .karta {
+    background: var(--list); border: 1.5px solid var(--cara); border-radius: 10px;
+    padding: 24px 24px 20px;
+  }
+  .zadani { font-weight: 700; margin: 0 0 14px; }
+  .text {
+    font: 1.08rem/1.7 Georgia, "Times New Roman", serif;
+    border-left: 4px solid var(--zvyraznovac); padding: 4px 0 4px 16px; margin: 0 0 18px;
+  }
+  .mezera {
+    background: var(--zvyraznovac); padding: 0 .6em; border-radius: 3px; font-weight: 700;
+  }
+
+  .moznost, .veta {
+    display: flex; gap: 12px; width: 100%; text-align: left;
+    background: var(--list); color: var(--inkoust); font: inherit;
+    border: 1.5px solid var(--cara); border-radius: 8px; padding: 10px 14px;
+    margin-bottom: 8px; cursor: pointer;
+  }
+  .moznost:hover:not(:disabled), .veta:hover:not(:disabled) { border-color: var(--akcent); }
+  .moznost .pismeno { font-weight: 700; min-width: 1.2em; color: var(--akcent); }
+  .moznost.vybrana { background: var(--zvyraznovac); border-color: var(--inkoust); color: #1b2a41; }
+  .moznost.ok, .veta.ok { background: var(--spravne-bg); border-color: var(--spravne); }
+  .moznost.spatne, .veta.spatne { background: var(--spatne-bg); border-color: var(--spatne); }
+  button:disabled { cursor: default; }
+
+  .nadpis-sekce { margin: 16px 0 8px; font-weight: 700; color: var(--tlumena); font-size: .95rem; }
+  .poradi-seznam { min-height: 52px; border: 1.5px dashed var(--cara); border-radius: 8px; padding: 8px; }
+  .poradi-seznam:empty::before { content: "Klikej na věty níže v pořadí, v jakém mají jít za sebou."; color: var(--tlumena); padding: 4px 6px; display: block; }
+  .veta .cislo { font-weight: 700; min-width: 1.2em; color: var(--akcent); }
+
+  .akce { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .tlacitko {
+    font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 8px; cursor: pointer;
+    border: 1.5px solid var(--inkoust); background: var(--inkoust); color: var(--papir);
+  }
+  .tlacitko.vedlejsi { background: transparent; color: var(--inkoust); border-color: var(--cara); }
+  .tlacitko:disabled { opacity: .4; }
+
+  .vysledek { margin-top: 16px; padding: 12px 14px; border-radius: 8px; }
+  .vysledek.ok { background: var(--spravne-bg); border: 1.5px solid var(--spravne); }
+  .vysledek.spatne { background: var(--spatne-bg); border: 1.5px solid var(--spatne); }
+  .vysledek strong { display: block; }
+  .zdroj { color: var(--tlumena); font-size: .85rem; margin-top: 12px; }
+
+  .prazdno { text-align: center; padding: 36px 10px; color: var(--tlumena); }
+  .souhrn { margin: 18px 0 0; color: var(--tlumena); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .souhrn button { background: none; border: none; color: var(--tlumena); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+  :focus-visible { outline: 3px solid var(--akcent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="obal">
+  <h1>Textová návaznost</h1>
+  <p class="podtitul">Procvičování úloh jako z přijímaček, rozdělené podle ročníků.</p>
+
+  <div class="roky" id="roky" role="group" aria-label="Výběr ročníku"></div>
+  <div class="tecky" id="tecky" aria-label="Seznam úloh"></div>
+  <div id="karta"></div>
+  <div class="souhrn" id="souhrn"></div>
+</main>
+
+<script src="ulohy.js"></script>
+<script>
+(function () {
+  var KLIC = "navaznost-v1";
+  var roky = Object.keys(ULOHY);
+  var rok = roky[0];
+  var index = 0;
+  var postup = nactiPostup();
+  var vyber = null;       // vybraná možnost u typu "vyber"
+  var poradiUzivatele = []; // indexy vět u typu "poradi"
+  var zamichane = [];
+
+  function nactiPostup() {
+    try { return JSON.parse(localStorage.getItem(KLIC)) || {}; } catch (e) { return {}; }
+  }
+  function ulozPostup() {
+    try { localStorage.setItem(KLIC, JSON.stringify(postup)); } catch (e) {}
+  }
+  function stav(r, i) { return postup[r] && postup[r][i]; }
+  function zapis(r, i, ok) { postup[r] = postup[r] || {}; postup[r][i] = ok ? "ok" : "spatne"; ulozPostup(); }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function zamichej(pole) {
+    var kopie = pole.map(function (_, i) { return i; });
+    var pokusy = 0;
+    do {
+      for (var i = kopie.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = kopie[i]; kopie[i] = kopie[j]; kopie[j] = t;
+      }
+      pokusy++;
+    } while (pokusy < 20 && kopie.every(function (v, i) { return v === i; }));
+    return kopie;
+  }
+
+  function vykresliRoky() {
+    var box = document.getElementById("roky");
+    box.innerHTML = "";
+    roky.forEach(function (r) {
+      var pocet = ULOHY[r].length;
+      var b = el("button", "rok" + (pocet === 0 ? " prazdny" : ""));
+      b.type = "button";
+      b.setAttribute("aria-pressed", r === rok ? "true" : "false");
+      b.appendChild(document.createTextNode(r));
+      b.appendChild(el("small", null, "(" + pocet + ")"));
+      b.onclick = function () { rok = r; index = 0; nastavUlohu(); vykresliVse(); };
+      box.appendChild(b);
+    });
+  }
+
+  function vykresliTecky() {
+    var box = document.getElementById("tecky");
+    box.innerHTML = "";
+    ULOHY[rok].forEach(function (_, i) {
+      var s = stav(rok, i);
+      var b = el("button", "tecka" + (i === index ? " aktivni" : "") + (s ? " " + s : ""), String(i + 1));
+      b.type = "button";
+      b.setAttribute("aria-label", "Úloha " + (i + 1));
+      b.onclick = function () { index = i; nastavUlohu(); vykresliVse(); };
+      box.appendChild(b);
+    });
+  }
+
+  function nastavUlohu() {
+    vyber = null;
+    poradiUzivatele = [];
+    var u = ULOHY[rok][index];
+    zamichane = (u && u.typ === "poradi") ? zamichej(u.vety) : [];
+    zodpovezeno = false;
+  }
+  var zodpovezeno = false;
+
+  function vykresliKartu() {
+    var box = document.getElementById("karta");
+    box.innerHTML = "";
+    var ulohy = ULOHY[rok];
+    if (!ulohy.length) {
+      var p = el("div", "karta prazdno");
+      p.appendChild(el("p", null, "Pro rok " + rok + " tu zatím nejsou žádné úlohy."));
+      p.appendChild(el("p", null, "Přidej je do souboru ulohy.js."));
+      box.appendChild(p);
+      return;
+    }
+    var u = ulohy[index];
+    var karta = el("div", "karta");
+    karta.appendChild(el("p", "zadani", u.zadani));
+
+    if (u.typ === "vyber") vykresliVyber(karta, u);
+    else if (u.typ === "poradi") vykresliPoradi(karta, u);
+
+    box.appendChild(karta);
+  }
+
+  function textSMezerou(text) {
+    var p = el("p", "text");
+    var casti = text.split("___");
+    casti.forEach(function (c, i) {
+      p.appendChild(document.createTextNode(c));
+      if (i < casti.length - 1) p.appendChild(el("span", "mezera", "\u00A0\u00A0\u00A0"));
+    });
+    return p;
+  }
+
+  function vykresliVyber(karta, u) {
+    if (u.text) karta.appendChild(textSMezerou(u.text));
+    var pismena = ["A", "B", "C", "D", "E", "F"];
+    u.moznosti.forEach(function (m, i) {
+      var cls = "moznost";
+      if (zodpovezeno) {
+        if (i === u.spravne) cls += " ok";
+        else if (i === vyber) cls += " spatne";
+      } else if (i === vyber) cls += " vybrana";
+      var b = el("button", cls);
+      b.type = "button";
+      b.disabled = zodpovezeno;
+      b.appendChild(el("span", "pismeno", pismena[i]));
+      b.appendChild(el("span", null, m));
+      b.onclick = function () { vyber = i; vykresliKartu(); };
+      karta.appendChild(b);
+    });
+    pridejAkce(karta, u, vyber !== null, function () {
+      return vyber === u.spravne;
+    });
+  }
+
+  function vykresliPoradi(karta, u) {
+    karta.appendChild(el("div", "nadpis-sekce", "Tvoje pořadí"));
+    var seznam = el("div", "poradi-seznam");
+    poradiUzivatele.forEach(function (vi, pozice) {
+      var cls = "veta";
+      if (zodpovezeno) cls += (vi === pozice ? " ok" : " spatne");
+      var b = el("button", cls);
+      b.type = "button";
+      b.disabled = zodpovezeno;
+      b.appendChild(el("span", "cislo", String(pozice + 1) + "."));
+      b.appendChild(el("span", null, u.vety[vi]));
+      b.onclick = function () { poradiUzivatele.splice(pozice, 1); vykresliKartu(); };
+      seznam.appendChild(b);
+    });
+    karta.appendChild(seznam);
+
+    karta.appendChild(el("div", "nadpis-sekce", "Věty k seřazení"));
+    zamichane.forEach(function (vi) {
+      if (poradiUzivatele.indexOf(vi) !== -1) return;
+      var b = el("button", "veta");
+      b.type = "button";
+      b.disabled = zodpovezeno;
+      b.appendChild(el("span", null, u.vety[vi]));
+      b.onclick = function () { poradiUzivatele.push(vi); vykresliKartu(); };
+      karta.appendChild(b);
+    });
+
+    pridejAkce(karta, u, poradiUzivatele.length === u.vety.length, function () {
+      return poradiUzivatele.every(function (vi, pozice) { return vi === pozice; });
+    });
+  }
+
+  function pridejAkce(karta, u, muzeOverit, jeSpravne) {
+    var akce = el("div", "akce");
+    if (!zodpovezeno) {
+      var over = el("button", "tlacitko", "Zkontrolovat");
+      over.type = "button";
+      over.disabled = !muzeOverit;
+      over.onclick = function () {
+        var ok = jeSpravne();
+        zapis(rok, index, ok);
+        zodpovezeno = true;
+        vykresliVse();
+      };
+      akce.appendChild(over);
+    } else {
+      var ok = stav(rok, index) === "ok";
+      var v = el("div", "vysledek " + (ok ? "ok" : "spatne"));
+      v.appendChild(el("strong", null, ok ? "Správně." : "Tentokrát ne."));
+      if (u.typ === "poradi" && !ok) {
+        v.appendChild(el("span", null, "Správné pořadí: " + u.vety.map(function (x, i) { return (i + 1) + ". " + x; }).join(" ")));
+        v.appendChild(document.createElement("br"));
+      }
+      if (u.vysvetleni) v.appendChild(el("span", null, u.vysvetleni));
+      karta.appendChild(v);
+
+      var znovu = el("button", "tlacitko vedlejsi", "Zkusit znovu");
+      znovu.type = "button";
+      znovu.onclick = function () { nastavUlohu(); vykresliVse(); };
+      akce.appendChild(znovu);
+
+      if (index < ULOHY[rok].length - 1) {
+        var dalsi = el("button", "tlacitko", "Další úloha");
+        dalsi.type = "button";
+        dalsi.onclick = function () { index++; nastavUlohu(); vykresliVse(); };
+        akce.appendChild(dalsi);
+      }
+    }
+    karta.appendChild(akce);
+    if (u.zdroj) karta.appendChild(el("p", "zdroj", "Zdroj: " + u.zdroj));
+  }
+
+  function vykresliSouhrn() {
+    var box = document.getElementById("souhrn");
+    box.innerHTML = "";
+    var ulohy = ULOHY[rok];
+    if (!ulohy.length) return;
+    var hotovo = 0, ok = 0;
+    ulohy.forEach(function (_, i) {
+      var s = stav(rok, i);
+      if (s) hotovo++;
+      if (s === "ok") ok++;
+    });
+    box.appendChild(el("span", null, "Ročník " + rok + ": " + ok + " správně z " + hotovo + " vyřešených (celkem " + ulohy.length + " úloh)"));
+    var reset = el("button", null, "Smazat výsledky tohoto ročníku");
+    reset.type = "button";
+    reset.onclick = function () { delete postup[rok]; ulozPostup(); nastavUlohu(); vykresliVse(); };
+    box.appendChild(reset);
+  }
+
+  function vykresliVse() {
+    vykresliRoky();
+    vykresliTecky();
+    vykresliKartu();
+    vykresliSouhrn();
+  }
+
+  nastavUlohu();
+  vykresliVse();
+})();
+</script>
+</body>
+</html>
