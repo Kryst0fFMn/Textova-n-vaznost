@@ -1,0 +1,87 @@
+/*
+  ULOHY.JS – tady jsou všechny úlohy. Web se podle tohoto souboru sám sestaví.
+
+  JAK PŘIDAT ÚLOHU
+  1) Najdi správný rok (např. "2025": [ ... ]).
+  2) Mezi hranaté závorky [ ] vlož další úlohu. Úlohy se oddělují čárkou.
+  3) Ulož soubor, nahraj na GitHub, hotovo.
+
+  DVA TYPY ÚLOH
+
+  A) Výběr z možností  (typ: "vyber")
+  {
+    typ: "vyber",
+    zadani: "Která věta nejlépe zapadá na vynechané místo?",
+    text: "Text s mezerou ___ pokračuje dál.",
+    moznosti: ["možnost A", "možnost B", "možnost C", "možnost D"],
+    spravne: 1,                 // pořadí správné možnosti, počítá se od 0 (0 = A, 1 = B, 2 = C ...)
+    vysvetleni: "Proč je to správně.",
+    zdroj: "CERMAT, JPZ 2025, úloha 5"   // nepovinné
+  }
+
+  B) Seřazení vět  (typ: "poradi")
+  {
+    typ: "poradi",
+    zadani: "Seřaď věty tak, aby tvořily souvislý text.",
+    vety: ["1. věta", "2. věta", "3. věta", "4. věta"],   // piš je ve SPRÁVNÉM pořadí, web je sám zamíchá
+    vysvetleni: "Proč je to správně.",
+    zdroj: "..."
+  }
+
+  POZOR: každá úloha je ve složených závorkách { }, mezi úlohami je čárka,
+  a texty jsou v uvozovkách "...". Když chceš uvozovky uvnitř textu, napiš „takto“.
+
+  TEXTY ZE ZADÁNÍ PŘIJÍMAČEK
+  Originální testy najdeš na https://prijimacky.cermat.cz (archiv testů s řešením).
+  Úlohy z nich si sám přepiš sem. Vždy uveď zdroj a nekopíruj celé testy.
+  Úlohy označené „Ukázka“ níže jsou vymyšlené jen pro vyzkoušení, jak web funguje.
+*/
+
+const ULOHY = {
+
+  "Ukázka": [
+    {
+      typ: "vyber",
+      zadani: "Která věta nejlépe zapadá na vynechané místo v textu?",
+      text: "Ve čtvrtek jsme jeli na výlet do hor. ___ Cestou zpátky jsme proto raději zvolili autobus.",
+      moznosti: [
+        "Ráno svítilo slunce, odpoledne se ale rozpršelo a stezky byly kluzké.",
+        "Můj bratr si nedávno koupil nové boty.",
+        "Hory jsou oblíbeným cílem turistů.",
+        "Autobus jezdí každou hodinu."
+      ],
+      spravne: 0,
+      vysvetleni: "Věta A vysvětluje, proč se skupina nakonec rozhodla pro autobus (kluzké stezky). Ostatní možnosti s následující větou logicky nesouvisí.",
+      zdroj: "Vlastní ukázková úloha"
+    },
+    {
+      typ: "vyber",
+      zadani: "Které spojovací vyjádření doplníte na vynechané místo, aby text navazoval?",
+      text: "Petra se na test učila celý týden. ___ test dopadl výborně.",
+      moznosti: ["Naopak", "Díky tomu", "Například", "Zatímco"],
+      spravne: 1,
+      vysvetleni: "Druhá věta uvádí důsledek první věty, proto se hodí „Díky tomu“.",
+      zdroj: "Vlastní ukázková úloha"
+    },
+    {
+      typ: "poradi",
+      zadani: "Seřaďte věty tak, aby tvořily souvislý text.",
+      vety: [
+        "Včera odpoledne se nad městem objevila tmavá mračna.",
+        "Brzy nato se spustil prudký déšť.",
+        "Děti proto utíkaly do nejbližšího podchodu.",
+        "Za deset minut už zase svítilo slunce."
+      ],
+      vysvetleni: "Text sleduje časový sled: mračna, déšť, útěk před deštěm, konec deště.",
+      zdroj: "Vlastní ukázková úloha"
+    }
+  ],
+
+  // Sem postupně přidávej úlohy z jednotlivých let:
+  "2026": [],
+  "2025": [],
+  "2024": [],
+  "2023": [],
+  "2022": [],
+  "2021": []
+};
